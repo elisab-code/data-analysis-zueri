@@ -44,17 +44,3 @@ logs/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# ---------- Claude Code ----------
-.claude/
-CLAUDE.md
-CLAUDE.local.md
-docs/projektkontext.md
-
-# ---------- IU-Unterlagen ----------
-docs/iu/
-docs/submissions/
-*Aufgabenstellung*.pdf
-*Leitfaden*.pdf
-# Abgabe-PDFs 
-*_P[1-3]_A*.pdf
