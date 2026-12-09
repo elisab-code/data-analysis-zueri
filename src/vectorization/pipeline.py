@@ -7,6 +7,7 @@ TF-IDF takes a few seconds and is rebuilt where it is needed. The embeddings
 are cached (see embeddings.py), so later steps load them without re-encoding.
 """
 
+import argparse
 import logging
 
 import pandas as pd
@@ -55,7 +56,10 @@ def embeddings_from_config(reports: pd.DataFrame, cfg: dict):
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.parse_args(argv)
+
     cfg = load_config()
     reports = load_processed(cfg)
 

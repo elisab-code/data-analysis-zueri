@@ -9,7 +9,7 @@ from src.data.download import sha256sum
 
 REQUIRED_MODULES = [
     "pandas", "numpy", "sklearn", "ftfy", "spacy", "sentence_transformers",
-    "torch", "gensim", "matplotlib", "seaborn", "yaml", "requests",
+    "torch", "gensim", "matplotlib", "yaml", "requests",
 ]
 
 

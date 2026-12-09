@@ -64,9 +64,9 @@ def main_category(table: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({"main_category": table.idxmax(axis=1), "main_share": table.max(axis=1)})
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.parse_args()
+    parser.parse_args(argv)
 
     cfg = load_config()
     k = cfg["overview"]["k"]

@@ -4,6 +4,7 @@ Run from the project root:
     python -m src.preprocessing.pipeline
 """
 
+import argparse
 import logging
 
 import pandas as pd
@@ -62,7 +63,10 @@ def prepare(df: pd.DataFrame, text_column: str, pre_cfg: dict, nlp: Language) ->
     return df.drop(columns=[text_column]).reset_index(drop=True)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.parse_args(argv)
+
     cfg = load_config()
     data_cfg, pre_cfg = cfg["data"], cfg["preprocessing"]
 

@@ -75,10 +75,10 @@ def with_states(table: pd.DataFrame, labels, markers: pd.DataFrame) -> pd.DataFr
     return table.merge(topic_states(labels, markers), on="topic", how="left")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--k", type=int, help="number of topics (default: topics.k)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     cfg = load_config()
     k = args.k or cfg["topics"]["k"]

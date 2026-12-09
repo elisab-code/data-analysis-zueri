@@ -221,9 +221,9 @@ def load_overview(cfg: dict) -> pd.DataFrame:
     return build_overview(tables, cfg["overview"])
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.parse_args()
+    parser.parse_args(argv)
 
     cfg = load_config()
     overview_cfg = cfg["overview"]

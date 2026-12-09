@@ -166,10 +166,10 @@ def plot_scan(table: pd.DataFrame, path) -> None:
     plt.close(fig)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--k", type=int, nargs="+", help="k values (default: from the config)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     cfg = load_config()
     ks = args.k or k_values(cfg["topics"])
