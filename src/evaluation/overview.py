@@ -170,9 +170,12 @@ def plot_crosstab(table: pd.DataFrame, path) -> None:
     fig, ax = plt.subplots(figsize=(12, 6))
     ax.imshow(table.to_numpy(), cmap="Blues", vmin=0, vmax=1, aspect="auto")
     for (row, column), value in pd.DataFrame(table.to_numpy()).stack().items():
-        if value >= 0.005:  # leave cells below 0.5 % empty, they would show "0 %"
-            color = "white" if value > 0.5 else "#333333"
-            ax.text(column, row, percent(value, 0), ha="center", va="center", fontsize=8, color=color)
+        if value == 0:
+            continue  # no report at all: empty cell
+        # Small shares would round to "0 %", which looks like no report at all
+        label = "<0,5 %" if value < 0.005 else percent(value, 0)
+        color = "white" if value > 0.5 else "#333333"
+        ax.text(column, row, label, ha="center", va="center", fontsize=8, color=color)
     columns = [textwrap.fill(name, 16) for name in table.columns]  # wrap long names, no rotation
     ax.set_xticks(range(len(columns)), columns, fontsize=8)
     ax.xaxis.tick_top()

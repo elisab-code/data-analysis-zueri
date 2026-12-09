@@ -143,8 +143,9 @@ sind Bigramme aus TF-IDF. Als Tabelle: [topic_overview_k10.csv](results/tables/t
 
 Beide Verfahren finden Abfall, Graffiti, Möbel und Beleuchtung. Bei diesen Themen landen 75 bis
 89 % der Meldungen eines NMF-Themas im passenden KMeans-Cluster. Die Abbildung zeigt für jedes
-NMF-Thema (Zeile), wie sich seine Meldungen auf die KMeans-Cluster (Spalten) verteilen, jede
-Zeile ergibt 100 % ([Tabelle](results/tables/nmf_vs_kmeans_k10.csv)):
+NMF-Thema (Zeile), wie sich seine Meldungen auf die KMeans-Cluster (Spalten) verteilen. Jede
+Zeile ergibt 100 %, leere Felder enthalten keine Meldung
+([Tabelle](results/tables/nmf_vs_kmeans_k10.csv)):
 
 ![Verteilung der Meldungen jedes NMF-Themas auf die KMeans-Cluster](results/figures/nmf_vs_kmeans_k10.png)
 
