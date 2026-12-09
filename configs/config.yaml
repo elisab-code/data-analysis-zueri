@@ -302,3 +302,35 @@ states:
 
 evaluation:
   coherence: c_v
+
+# Topic overview (python -m src.evaluation.overview): a name and a higher-level
+# group for every topic of the tables results/tables/*_topics_k<k>.csv.
+# The names are an interpretation of the topic words and the example reports
+# (notebook 03, block E5). The topic numbers belong to this fit (snapshot, seed,
+# settings). After any change to the pipeline, check them again.
+overview:
+  k: 10
+  # Groups listed last in the overview, in this order
+  last_groups: [gemischt]
+  nmf:
+    0: {name: Abfall, group: Abfall}
+    4: {name: Illegale Entsorgung, group: Abfall}
+    6: {name: Möbel und Sperrgut, group: Möbel und Sperrgut}
+    5: {name: Velos, group: Velos}
+    3: {name: Schrottvelos (Einwortmeldungen), group: Velos}
+    9: {name: Lampe leuchtet nicht, group: Beleuchtung}
+    2: {name: Etwas ist defekt, group: Schäden}
+    1: {name: Graffiti, group: Graffiti}
+    7: {name: Verklebte oder verdrehte Tafeln, group: Signalisation}
+    8: {name: Herumliegende Gegenstände, group: Herumliegende Gegenstände}
+  kmeans:
+    5: {name: Verkehr und Sicherheit, group: Verkehr und Sicherheit}
+    4: {name: Abfall, group: Abfall}
+    2: {name: Möbel und Sperrgut, group: Möbel und Sperrgut}
+    6: {name: Schäden und Löcher, group: Schäden}
+    3: {name: Beleuchtung und Lichtsignale, group: Beleuchtung}
+    1: {name: Wasser und Abfluss, group: Wasser}
+    9: {name: Bäume und Grünanlagen, group: Bäume und Grünanlagen}
+    7: {name: Graffiti, group: Graffiti}
+    0: {name: "Gemischt: Kurzmeldungen (1–2 Wörter)", group: gemischt}
+    8: {name: "Gemischt: zurückgelassene Gegenstände und Nachmeldungen", group: gemischt}

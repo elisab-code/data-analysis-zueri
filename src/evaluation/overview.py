@@ -1,0 +1,169 @@
+"""Topic overview: named topics with their top keywords, grouped into higher-level topics.
+
+Run from the project root after the topic pipeline:
+    python -m src.evaluation.overview
+
+Reads the topic tables results/tables/{nmf,kmeans}_topics_k<k>.csv and the
+topic names from the config (section "overview"). No model is fitted again.
+Writes:
+    results/tables/topic_overview_k<k>.csv   one row per topic, both methods
+    results/tables/topic_overview_k<k>.md    the same as Markdown tables (README, report)
+    results/figures/topic_groups_k<k>.png    share of reports per group, both methods
+"""
+
+import argparse
+import logging
+
+import matplotlib
+
+matplotlib.use("Agg")  # write files only, no window
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from src.config import load_config, project_path
+from src.evaluation.k_scan import COLORS
+from src.topics.nmf import NO_TOPIC
+
+logger = logging.getLogger(__name__)
+
+METHODS = {"nmf": "NMF", "kmeans": "KMeans"}
+NO_TOPIC_NAME = "kein eindeutiges Thema"
+STATES = ["duration", "repetition", "danger"]
+
+
+def name_topics(table: pd.DataFrame, names: dict) -> pd.DataFrame:
+    """Add the name and group of every topic from the config.
+
+    Reports without a clear topic (NO_TOPIC) get their own group. Raises an
+    error if the config names a different set of topics than the table holds,
+    for example after the topics were extracted again with another k.
+    """
+    names = {int(topic): entry for topic, entry in names.items()}
+    topics = set(table.loc[table["topic"] != NO_TOPIC, "topic"])
+    if topics != set(names):
+        raise ValueError(f"topic names in the config {sorted(names)} do not match the table {sorted(topics)}")
+
+    named = table.copy()
+    named["name"] = [names[t]["name"] if t != NO_TOPIC else NO_TOPIC_NAME for t in named["topic"]]
+    named["group"] = [names[t]["group"] if t != NO_TOPIC else NO_TOPIC_NAME for t in named["topic"]]
+    return named
+
+
+def order_topics(named: pd.DataFrame, last_groups: list[str]) -> pd.DataFrame:
+    """Sort groups by their share (largest first), topics within a group as well.
+
+    The groups in last_groups and the reports without a clear topic come last.
+    """
+    group_share = named.groupby("group")["share"].transform("sum")
+    tail = [*last_groups, NO_TOPIC_NAME]
+    rank = named["group"].map({group: i + 1 for i, group in enumerate(tail)}).fillna(0)
+    ordered = named.assign(_rank=rank, _group_share=group_share)
+    ordered = ordered.sort_values(["_rank", "_group_share", "group", "share"], ascending=[True, False, True, False])
+    return ordered.drop(columns=["_rank", "_group_share"]).reset_index(drop=True)
+
+
+def build_overview(tables: dict[str, pd.DataFrame], overview_cfg: dict) -> pd.DataFrame:
+    """One table with the named and ordered topics of both methods."""
+    parts = []
+    for method, label in METHODS.items():
+        named = order_topics(name_topics(tables[method], overview_cfg[method]), overview_cfg["last_groups"])
+        parts.append(named.assign(method=label))
+    columns = ["method", "group", "name", "topic", "reports", "share", "words", *STATES]
+    return pd.concat(parts, ignore_index=True)[columns]
+
+
+def group_shares(overview: pd.DataFrame, last_groups: list[str]) -> pd.DataFrame:
+    """Share of reports per group (rows) and method (columns), 0 where a method lacks the group.
+
+    Sorted by the larger share of the two methods, the groups in last_groups
+    and the reports without a clear topic last.
+    """
+    shares = overview.pivot_table(index="group", columns="method", values="share", aggfunc="sum", fill_value=0.0)
+    shares = shares[list(METHODS.values())]
+    tail = [group for group in [*last_groups, NO_TOPIC_NAME] if group in shares.index]
+    head = shares.drop(index=tail).max(axis=1).sort_values(ascending=False, kind="stable").index
+    return shares.reindex([*head, *tail])
+
+
+def percent(value: float, decimals: int = 1) -> str:
+    """German number format: 0.126 -> "12,6 %"."""
+    return f"{100 * value:.{decimals}f} %".replace(".", ",")
+
+
+def to_markdown(overview: pd.DataFrame) -> str:
+    """Markdown tables, one per method, the group name and group share on the first row of a group."""
+    lines = []
+    for label in METHODS.values():
+        part = overview[overview["method"] == label]
+        lines += [
+            f"### {label}",
+            "",
+            "| Oberthema | Thema | Anteil | Top-10-Keywords | Dauer / Wiederholung / Gefahr |",
+            "|---|---|---|---|---|",
+        ]
+        previous = None
+        for row in part.itertuples():
+            if row.group != previous:
+                group_share = part.loc[part["group"] == row.group, "share"].sum()
+                group_cell = f"**{row.group}** ({percent(group_share)})"
+            else:
+                group_cell = ""
+            previous = row.group
+            states = " / ".join(percent(getattr(row, s), 0) for s in STATES)
+            words = "–" if row.topic == NO_TOPIC else row.words
+            lines.append(f"| {group_cell} | {row.name} | {percent(row.share)} | {words} | {states} |")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def plot_groups(shares: pd.DataFrame, path) -> None:
+    """Horizontal bars: share of reports per group, one bar per method."""
+    height = 0.38
+    positions = range(len(shares))
+    fig, ax = plt.subplots(figsize=(8, 0.5 * len(shares) + 1.2))
+    for i, method in enumerate(shares.columns):
+        offsets = [p + (i - 0.5) * height for p in positions]
+        values = shares[method]
+        bars = ax.barh(offsets, values, height=height * 0.9, color=COLORS[method], label=method)
+        labels = [percent(v) if v > 0 else "" for v in values]
+        ax.bar_label(bars, labels=labels, padding=3, fontsize=8, color="#444444")
+    ax.set_yticks(list(positions), shares.index)
+    ax.invert_yaxis()  # largest group on top
+    ax.set_xlabel("Anteil der Meldungen")
+    ax.xaxis.set_major_formatter(lambda x, _: percent(x, 0))
+    ax.set_xlim(0, shares.to_numpy().max() * 1.15)
+    ax.grid(axis="x", color="#e5e5e5", linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(frameon=False, loc="upper right")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.parse_args()
+
+    cfg = load_config()
+    overview_cfg = cfg["overview"]
+    k = overview_cfg["k"]
+    tables_dir = project_path(cfg["results"]["tables_dir"])
+    tables = {
+        method: pd.read_csv(tables_dir / f"{method}_topics_k{k}.csv", encoding="utf-8") for method in METHODS
+    }
+
+    overview = build_overview(tables, overview_cfg)
+    overview.to_csv(tables_dir / f"topic_overview_k{k}.csv", index=False, encoding="utf-8")
+    (tables_dir / f"topic_overview_k{k}.md").write_text(to_markdown(overview), encoding="utf-8")
+
+    figures_dir = project_path(cfg["results"]["figures_dir"])
+    figures_dir.mkdir(parents=True, exist_ok=True)
+    plot_groups(group_shares(overview, overview_cfg["last_groups"]), figures_dir / f"topic_groups_k{k}.png")
+    logger.info("Saved topic overview (k=%d) to %s and %s", k, tables_dir, figures_dir)
+    return 0
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    raise SystemExit(main())

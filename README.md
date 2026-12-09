@@ -82,7 +82,7 @@ matplotlib und seaborn.
 
 ## Ergebnisse
 
-**Themenzahl: k = 10.** Bei zehn Themen erreicht NMF die höchste Kohärenz, und beide Verfahren
+**Themenzahl k = 10:** Bei zehn Themen erreicht NMF die höchste Kohärenz, und beide Verfahren
 bilden auf verschiedenen Stichproben fast dieselben Gruppen (Stabilität 0,95 und 0,97). Ab
 k = 15 sinkt die Stabilität von KMeans auf etwa 0,7, feinere Cluster hängen also stark davon ab,
 welche Meldungen in der Stichprobe sind. Die Kohärenz unterscheidet sich zwischen den k kaum und
@@ -90,49 +90,79 @@ entscheidet allein nichts.
 
 ![k-Scan: Kohärenz, Themenvielfalt, Stabilität, größtes Thema und Anteil ohne eindeutiges Thema für k = 5 bis 40](results/figures/k_scan.png)
 
-**Häufigste Themen.** Das häufigste Anliegen, das beide Verfahren finden, ist Abfall: Mindestens
+**Häufigste Themen:** Das häufigste Anliegen, das beide Verfahren finden, ist Abfall. Mindestens
 jede achte Meldung betrifft illegal entsorgten oder deponierten Abfall (12,6 % bei NMF, 13,2 % bei
 KMeans). Insgesamt beschreiben die zehn NMF-Themen 42 % der Meldungen eindeutig.
 
 Die Anteile der beiden Verfahren sind unterschiedlich zu lesen. Bei NMF zählen nur eindeutig
 zugeordnete Meldungen, die Werte sind also Untergrenzen. KMeans ordnet jede Meldung zu, seine
-Werte enthalten deshalb auch Meldungen, die nur ungefähr passen. Anteile an allen 79.136
-Meldungen ([NMF](results/tables/nmf_topics_k10.csv), [KMeans](results/tables/kmeans_topics_k10.csv)):
+Werte enthalten deshalb auch Meldungen, die nur ungefähr passen. Die Abbildung zeigt die Anteile
+an allen 79.136 Meldungen, zusammengefasst zu Oberthemen:
 
-| Thema | NMF | KMeans |
-|---|---|---|
-| Verkehr und Sicherheit (Autos, Velos, Fussgänger) | – | 17,7 % |
-| Abfall, illegal entsorgt oder deponiert | 12,6 % (2 Themen) | 13,2 % |
-| Schäden (Löcher, kaputt, beschädigt) | 3,4 % („defekt“) | 12,7 % |
-| Strassenbeleuchtung | 2,7 % | 8,2 % |
-| Velos, auch herrenlose und Schrottvelos | 6,1 % (2 Themen) | – |
-| Wasser, Brunnen, Abflüsse | – | 5,4 % |
-| Bäume und Äste | – | 4,8 % |
-| Graffiti | 4,2 % | 4,4 % |
-| Möbel und Sperrmüll | 1,0 % | 3,8 % |
-| Tafeln und Signale (verklebt, schräg, verdreht) | 3,6 % | – |
-| gemischt oder allgemein | 8,4 % | 29,8 % (2 Cluster) |
-| kein eindeutiges Thema | 58,0 % | – |
+![Anteil der Meldungen je Oberthema, NMF und KMeans nebeneinander](results/figures/topic_groups_k10.png)
+
+### Themenübersicht
+
+Jedes Thema mit seinen zehn wichtigsten Begriffen (Top-Keywords), seinem Anteil an allen Meldungen
+und dem Anteil seiner Meldungen mit den drei Zustandsmerkmalen (siehe unten). Themen, die
+inhaltlich dasselbe meinen, sind zu Oberthemen zusammengefasst. Die Namen sind eine Deutung der
+Begriffe und der Beispielmeldungen ([Notebook 03](notebooks/03_topics.ipynb), Abschnitt E5) und
+stehen in [configs/config.yaml](configs/config.yaml) (`overview`). Wortpaare wie „abfall trottoir“
+sind Bigramme aus TF-IDF. Als Tabelle: [topic_overview_k10.csv](results/tables/topic_overview_k10.csv).
+
+#### NMF
+
+| Oberthema | Thema | Anteil | Top-10-Keywords | Dauer / Wiederholung / Gefahr |
+|---|---|---|---|---|
+| **Abfall** (12,6 %) | Abfall | 8,7 % | abfall, deponieren, abfall trottoir, abfall deponieren, abfall liegen, abfall strasse, abfall entsorgen, liegen, illegal abfall, liegen abfall | 9 % / 7 % / 1 % |
+|  | Illegale Entsorgung | 3,9 % | illegal, entsorgen, illegal entsorgen, entsorgung, entsorgen abfall, abfallentsorgung, illegal abfallentsorgung, illegal entsorgung, sperrmüll, illegal abfall | 9 % / 7 % / 1 % |
+| **Herumliegende Gegenstände** (8,4 %) | Herumliegende Gegenstände | 8,4 % | trottoir, liegen, strasse, stehen, loch, baum, abfall trottoir, fehlen, weg, karton | 19 % / 6 % / 11 % |
+| **Velos** (6,1 %) | Velos | 5,3 % | velo, kaputt, stehen, kaputt velo, velo stehen, defekt velo, velo liegen, herrenlos, anketten, weg | 24 % / 4 % / 12 % |
+|  | Schrottvelos (Einwortmeldungen) | 0,8 % | schrottvelo, schrottvelo stehen, weg, stehen, deponieren, rum, gemeldet, entsorgen, haufen, markieren | 5 % / 0 % / 0 % |
+| **Graffiti** (4,2 %) | Graffiti | 4,2 % | graffiti, entfernen, fcz, fcz graffiti, mauer, wand, graffiti entfernen, graffiti mauer, unterführung, kleber | 3 % / 2 % / 0 % |
+| **Signalisation** (3,6 %) | Verklebte oder verdrehte Tafeln | 3,6 % | tafel, verkleben, schräg, tafel verkleben, tafel schräg, verdrehen, abdrehen, sichtbar, hv, hv tafel | 5 % / 1 % / 2 % |
+| **Schäden** (3,4 %) | Etwas ist defekt | 3,4 % | defekt, lampe defekt, defekt velo, strassenbeleuchtung, beleuchtung, kandelaber, strassenbeleuchtung defekt, leuchtmittel, led, defekt lampe | 10 % / 2 % / 5 % |
+| **Beleuchtung** (2,7 %) | Lampe leuchtet nicht | 2,7 % | lampe, lampe defekt, leuchten, brennen, funktionieren, kaputt, dunkel, lampe leuchten, lampe brennen, lampe funktionieren | 12 % / 2 % / 3 % |
+| **Möbel und Sperrgut** (1,0 %) | Möbel und Sperrgut | 1,0 % | möbel, möbel abfall, möbel entsorgen, deponieren, entsorgen möbel, möbel trottoir, entsorgen, abfall möbel, möbel deponieren, matratze | 7 % / 4 % / 0 % |
+| **kein eindeutiges Thema** (58,0 %) | kein eindeutiges Thema | 58,0 % | – | 8 % / 4 % / 7 % |
+
+#### KMeans
+
+| Oberthema | Thema | Anteil | Top-10-Keywords | Dauer / Wiederholung / Gefahr |
+|---|---|---|---|---|
+| **Verkehr und Sicherheit** (17,7 %) | Verkehr und Sicherheit | 17,7 % | auto, strasse, velo, fahren, fussgänger, trottoir, gefährlich, richtung, stehen, fahrzeug | 10 % / 7 % / 19 % |
+| **Abfall** (13,2 %) | Abfall | 13,2 % | abfall, illegal, abfalleimer, entsorgen, liegen, container, abfallhaufen, deponieren, abfallentsorgung, abfallsack | 8 % / 7 % / 1 % |
+| **Schäden** (12,7 %) | Schäden und Löcher | 12,7 % | defekt, loch, fehlen, kaputt, tafel, beschädigen, boden, liegen, gefährlich, velo | 7 % / 2 % / 10 % |
+| **Beleuchtung** (8,2 %) | Beleuchtung und Lichtsignale | 8,2 % | lampe, defekt, dunkel, beleuchtung, leuchten, licht, lichtsignal, strassenbeleuchtung, ampel, brennen | 7 % / 2 % / 4 % |
+| **Wasser** (5,4 %) | Wasser und Abfluss | 5,4 % | wasser, laufen, brunnen, verstopfen, regen, abfluss, versprayt, hydrant, wasser laufen, stark | 9 % / 4 % / 5 % |
+| **Bäume und Grünanlagen** (4,8 %) | Bäume und Grünanlagen | 4,8 % | baum, ast, wachsen, pflanze, weg, liegen, wald, hängen, baumscheibe, trottoir | 9 % / 4 % / 6 % |
+| **Graffiti** (4,4 %) | Graffiti | 4,4 % | graffiti, entfernen, wand, mauer, fcz, kleber, fcz graffiti, vandalismus, graffiti mauer, graffiti entfernen | 3 % / 2 % / 0 % |
+| **Möbel und Sperrgut** (3,8 %) | Möbel und Sperrgut | 3,8 % | möbel, sofa, stuhl, entsorgen, sessel, tisch, bürostuhl, trottoir, teppich, illegal | 6 % / 1 % / 0 % |
+| **gemischt** (29,8 %) | Gemischt: Kurzmeldungen (1–2 Wörter) | 15,0 % | schrottvelo, tafel, velo, verkleben, tigermücke, sperrmüll, mobiliar, schräg, kaputt, matratze | 1 % / 1 % / 1 % |
+|  | Gemischt: zurückgelassene Gegenstände und Nachmeldungen | 14,8 % | stehen, liegen, velo, entsorgen, karton, entfernen, fehlen, trottoir, abholen, schild | 26 % / 5 % / 2 % |
 
 Beide Verfahren finden Abfall, Graffiti, Möbel und Beleuchtung. Bei diesen Themen landen 75 bis
 89 % der Meldungen eines NMF-Themas im passenden KMeans-Cluster. Die Unterschiede folgen aus der
 Arbeitsweise:
 
-- **NMF gruppiert nach gemeinsamen Wörtern.** Themen mit eigenem Wortschatz wie Graffiti oder
+- **NMF gruppiert nach gemeinsamen Wörtern:** Themen mit eigenem Wortschatz wie Graffiti oder
   Tafeln trennt es sauber. Ein gemeinsames Wort kann aber verschiedene Gegenstände verbinden: Das
-  Thema „defekt“ enthält neben anderen Schäden auch viele Lampen.
-- **KMeans gruppiert nach Bedeutung.** Es findet Themen mit wechselndem Wortschatz wie Verkehr
+  Thema „defekt“ enthält neben anderen Schäden auch viele Lampen. Umgekehrt trennt NMF
+  Gleiches, wenn die Wörter verschieden sind: „Velo“ und „Schrottvelo“ bilden zwei Themen.
+- **KMeans gruppiert nach Bedeutung:** Es findet Themen mit wechselndem Wortschatz wie Verkehr
   und Sicherheit, Wasser oder Bäume, die NMF bei k = 10 nicht zeigt. Dafür entstehen
   Sammelcluster: Einer (15,0 %) besteht vor allem aus sehr kurzen Meldungen zu verschiedenen
-  Gegenständen (Median 2 Wörter).
+  Gegenständen (Median 2 Wörter). Ein zweiter (14,8 %) mischt zurückgelassene Gegenstände mit
+  Nachmeldungen („immer noch nicht markiert“) und Anliegen ohne gemeinsamen Gegenstand.
 
-**Wie Probleme beschrieben werden.** Eine lange Dauer („seit Wochen“) wird vor allem bei Velos
-und herumstehenden Gegenständen genannt (24 % im NMF-Velothema, 26 % im KMeans-Cluster „stehen,
-liegen“, insgesamt 9,5 %). Gefährdung kommt am häufigsten im KMeans-Cluster Verkehr und
-Sicherheit vor (19 %, insgesamt 6,0 %), bei Graffiti, Abfall und Möbeln fast nie (unter 1 %).
-Wiederholung („immer wieder“) ist bei Abfall und Verkehr mit 7 % am häufigsten (insgesamt 3,9 %).
+**Wie Probleme beschrieben werden:** Eine lange Dauer („seit Wochen“) wird vor allem bei Velos
+und herumstehenden Gegenständen genannt (24 % im NMF-Velothema, 26 % im KMeans-Cluster
+„zurückgelassene Gegenstände und Nachmeldungen“, insgesamt 9,5 %). Gefährdung kommt am
+häufigsten im KMeans-Cluster Verkehr und Sicherheit vor (19 %, insgesamt 6,0 %), bei Graffiti,
+Abfall und Möbeln fast nie (unter 1 %). Wiederholung („immer wieder“) ist bei Abfall und
+Verkehr mit 7 % am häufigsten (insgesamt 3,9 %).
 
-**Grenzen.**
+**Grenzen:**
 
 - Für 58 % der Meldungen gibt es kein NMF-Thema, das sie eindeutig beschreibt. Sie sind nicht
   kürzer als die übrigen, verwenden aber vermutlich einen vielfältigeren Wortschatz: KMeans ordnet
@@ -249,6 +279,18 @@ die Stabilität über Stichproben (mittlerer ARI), den Anteil des größten Them
 der Meldungen ohne eindeutiges Thema. Ergebnis: `results/tables/k_scan.csv` und
 `results/figures/k_scan.png`.
 
+**Themenübersicht** (wenige Sekunden):
+
+```bash
+python -m src.evaluation.overview
+```
+
+Das Skript liest die Themen-Tabellen und die Themennamen aus der Config (`overview`) und schreibt
+die Übersicht nach `results/tables/topic_overview_k10.md` und `.csv` sowie die Abbildung
+`results/figures/topic_groups_k10.png`. Die Themennummern gehören zum analysierten Lauf. Ändert
+sich die Pipeline, müssen die Namen neu geprüft werden. Passen Config und Tabellen nicht mehr
+zusammen, bricht das Skript mit einer Fehlermeldung ab.
+
 **Entwicklung und Tests:**
 
 ```bash
@@ -266,4 +308,5 @@ pytest
 - [x] Vektorisierung
 - [x] Themenextraktion und Evaluation (k = 10)
 - [x] Ergebnisse und Diskussion (erste Fassung)
+- [x] Themenübersicht mit Top-Keywords
 - [ ] Finalisierung
