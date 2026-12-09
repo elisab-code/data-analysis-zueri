@@ -142,8 +142,13 @@ sind Bigramme aus TF-IDF. Als Tabelle: [topic_overview_k10.csv](results/tables/t
 |  | Gemischt: zurückgelassene Gegenstände und Nachmeldungen | 14,8 % | stehen, liegen, velo, entsorgen, karton, entfernen, fehlen, trottoir, abholen, schild | 26 % / 5 % / 2 % |
 
 Beide Verfahren finden Abfall, Graffiti, Möbel und Beleuchtung. Bei diesen Themen landen 75 bis
-89 % der Meldungen eines NMF-Themas im passenden KMeans-Cluster. Die Unterschiede folgen aus der
-Arbeitsweise:
+89 % der Meldungen eines NMF-Themas im passenden KMeans-Cluster. Die Abbildung zeigt für jedes
+NMF-Thema (Zeile), wie sich seine Meldungen auf die KMeans-Cluster (Spalten) verteilen, jede
+Zeile ergibt 100 % ([Tabelle](results/tables/nmf_vs_kmeans_k10.csv)):
+
+![Verteilung der Meldungen jedes NMF-Themas auf die KMeans-Cluster](results/figures/nmf_vs_kmeans_k10.png)
+
+Die Unterschiede folgen aus der Arbeitsweise:
 
 - **NMF gruppiert nach gemeinsamen Wörtern:** Themen mit eigenem Wortschatz wie Graffiti oder
   Tafeln trennt es sauber. Ein gemeinsames Wort kann aber verschiedene Gegenstände verbinden: Das
@@ -287,7 +292,9 @@ python -m src.evaluation.overview
 
 Das Skript liest die Themen-Tabellen und die Themennamen aus der Config (`overview`) und schreibt
 die Übersicht nach `results/tables/topic_overview_k10.md` und `.csv` sowie die Abbildung
-`results/figures/topic_groups_k10.png`. Die Themennummern gehören zum analysierten Lauf. Ändert
+`results/figures/topic_groups_k10.png`. Dazu kommt der Vergleich NMF/KMeans
+(`nmf_vs_kmeans_k10.csv` und `.png`), der die Themenzuordnung jeder Meldung aus
+`results/cache/topics.parquet` liest. Die Themennummern gehören zum analysierten Lauf. Ändert
 sich die Pipeline, müssen die Namen neu geprüft werden. Passen Config und Tabellen nicht mehr
 zusammen, bricht das Skript mit einer Fehlermeldung ab.
 

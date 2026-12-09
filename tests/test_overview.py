@@ -7,6 +7,7 @@ from src.evaluation.overview import (
     NO_TOPIC_NAME,
     build_overview,
     group_shares,
+    method_crosstab,
     name_topics,
     percent,
     plot_groups,
@@ -90,3 +91,14 @@ def test_plot_groups_writes_file(tmp_path, tables, overview_cfg):
     path = tmp_path / "groups.png"
     plot_groups(group_shares(build_overview(tables, overview_cfg), overview_cfg["last_groups"]), path)
     assert path.stat().st_size > 0
+
+
+def test_method_crosstab_rows_sum_to_one_and_follow_overview_order(tables, overview_cfg):
+    overview = build_overview(tables, overview_cfg)
+    assignments = pd.DataFrame({"nmf_topic": [0, 0, 1, NO_TOPIC], "kmeans_topic": [1, 1, 0, 2]})
+    table = method_crosstab(assignments, overview)
+    assert list(table.index) == list(overview.loc[overview["method"] == "NMF", "name"])
+    assert table.loc["Abfall", "Abfall"] == 1.0
+    assert table.loc[NO_TOPIC_NAME].sum() == pytest.approx(1.0)
+    # NMF topic 2 has no report here: row of zeros instead of a missing row
+    assert table.loc["Gemischt"].sum() == 0.0

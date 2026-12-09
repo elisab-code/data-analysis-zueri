@@ -9,10 +9,14 @@ Writes:
     results/tables/topic_overview_k<k>.csv   one row per topic, both methods
     results/tables/topic_overview_k<k>.md    the same as Markdown tables (README, report)
     results/figures/topic_groups_k<k>.png    share of reports per group, both methods
+    results/tables/nmf_vs_kmeans_k<k>.csv     where the reports of each NMF topic end up in KMeans
+    results/figures/nmf_vs_kmeans_k<k>.png    the same as a heatmap
+The comparison also reads the topic of every report (results/cache/topics.parquet).
 """
 
 import argparse
 import logging
+import textwrap
 
 import matplotlib
 
@@ -141,6 +145,49 @@ def plot_groups(shares: pd.DataFrame, path) -> None:
     plt.close(fig)
 
 
+def method_crosstab(assignments: pd.DataFrame, overview: pd.DataFrame) -> pd.DataFrame:
+    """Share of the reports of each NMF topic (rows) that fall into each KMeans cluster (columns).
+
+    Rows and columns are labelled with the topic names and ordered as in the overview.
+    Each row sums to 1.
+    """
+    names = {
+        label: dict(zip(part["topic"], part["name"]))
+        for label, part in overview.groupby("method", sort=False)
+    }
+    table = pd.crosstab(
+        assignments["nmf_topic"].map(names["NMF"]),
+        assignments["kmeans_topic"].map(names["KMeans"]),
+        normalize="index",
+    )
+    rows = list(overview.loc[overview["method"] == "NMF", "name"])
+    columns = list(overview.loc[overview["method"] == "KMeans", "name"])
+    return table.reindex(index=rows, columns=columns, fill_value=0.0)
+
+
+def plot_crosstab(table: pd.DataFrame, path) -> None:
+    """Heatmap of the NMF/KMeans comparison, darker = larger share, values as labels."""
+    fig, ax = plt.subplots(figsize=(12, 6))
+    ax.imshow(table.to_numpy(), cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    for (row, column), value in pd.DataFrame(table.to_numpy()).stack().items():
+        if value >= 0.005:  # leave cells below 0.5 % empty, they would show "0 %"
+            color = "white" if value > 0.5 else "#333333"
+            ax.text(column, row, percent(value, 0), ha="center", va="center", fontsize=8, color=color)
+    columns = [textwrap.fill(name, 16) for name in table.columns]  # wrap long names, no rotation
+    ax.set_xticks(range(len(columns)), columns, fontsize=8)
+    ax.xaxis.tick_top()
+    ax.xaxis.set_label_position("top")
+    ax.set_yticks(range(len(table.index)), table.index, fontsize=8)
+    ax.set_xlabel("KMeans-Cluster")
+    ax.set_ylabel("NMF-Thema")
+    ax.tick_params(length=0)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.parse_args()
@@ -160,6 +207,11 @@ def main() -> int:
     figures_dir = project_path(cfg["results"]["figures_dir"])
     figures_dir.mkdir(parents=True, exist_ok=True)
     plot_groups(group_shares(overview, overview_cfg["last_groups"]), figures_dir / f"topic_groups_k{k}.png")
+
+    assignments = pd.read_parquet(project_path(cfg["results"]["assignments_file"]))
+    comparison = method_crosstab(assignments, overview)
+    comparison.to_csv(tables_dir / f"nmf_vs_kmeans_k{k}.csv", encoding="utf-8")
+    plot_crosstab(comparison, figures_dir / f"nmf_vs_kmeans_k{k}.png")
     logger.info("Saved topic overview (k=%d) to %s and %s", k, tables_dir, figures_dir)
     return 0
 
