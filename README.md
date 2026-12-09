@@ -252,6 +252,7 @@ python -m src.preprocessing.pipeline      # Vorverarbeitung (ca. 2 Minuten)
 python -m src.vectorization.pipeline      # Vektorisierung (beim ersten Lauf ca. 15 Minuten)
 python -m src.topics.pipeline             # Themenextraktion (ca. 1–2 Minuten)
 python -m src.evaluation.overview         # Themenübersicht und Abbildungen (wenige Sekunden)
+python -m src.evaluation.categories       # Abgleich der Themen mit den Kategorien (wenige Sekunden)
 python -m src.evaluation.k_scan           # Wahl der Themenzahl, optional (ca. 20 Minuten)
 ```
 
@@ -272,6 +273,8 @@ python -m src.evaluation.k_scan           # Wahl der Themenzahl, optional (ca. 2
 - **Themenübersicht:** liest die Themennamen aus der Config (`overview`) und erzeugt die
   Übersicht und beide Abbildungen der Ergebnisse. Die Themennummern gehören zum analysierten Lauf:
   Passen Config und Tabellen nicht mehr zusammen, bricht das Skript mit einer Fehlermeldung ab.
+- **Abgleich mit den Kategorien:** stellt die Themen beider Verfahren den Kategorien
+  (`service_code`) gegenüber und berechnet NMI und ARI (`category_agreement_k10.csv`).
 - **Wahl der Themenzahl:** berechnet Kohärenz (c_v), Themenvielfalt, Stabilität (mittlerer ARI
   über Stichproben) und Abdeckung für k = 5, 10, …, 40 (`--k 10 20` für einzelne Werte).
 

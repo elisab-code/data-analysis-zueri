@@ -177,8 +177,8 @@ def method_crosstab(assignments: pd.DataFrame, overview: pd.DataFrame) -> pd.Dat
     return table.reindex(index=rows, columns=columns, fill_value=0.0)
 
 
-def plot_crosstab(table: pd.DataFrame, path) -> None:
-    """Heatmap of the NMF/KMeans comparison, darker = larger share, values as labels."""
+def plot_crosstab(table: pd.DataFrame, path, xlabel: str = "KMeans-Cluster", ylabel: str = "NMF-Thema") -> None:
+    """Heatmap of a row-normalized table, darker = larger share, values as labels."""
     fig, ax = plt.subplots(figsize=(12, 6))
     ax.imshow(table.to_numpy(), cmap="Blues", vmin=0, vmax=1, aspect="auto")
     for (row, column), value in pd.DataFrame(table.to_numpy()).stack().items():
@@ -188,19 +188,30 @@ def plot_crosstab(table: pd.DataFrame, path) -> None:
         label = "<0,5 %" if value < 0.005 else percent(value, 0)
         color = "white" if value > 0.5 else "#333333"
         ax.text(column, row, label, ha="center", va="center", fontsize=8, color=color)
-    columns = [textwrap.fill(name, 16) for name in table.columns]  # wrap long names, no rotation
+    # wrap long names without rotation, break category names like "Abfall/Sammelstelle" after the slash
+    columns = [textwrap.fill(str(name).replace("/", "/ "), 16).replace("/ ", "/") for name in table.columns]
     ax.set_xticks(range(len(columns)), columns, fontsize=8)
     ax.xaxis.tick_top()
     ax.xaxis.set_label_position("top")
     ax.set_yticks(range(len(table.index)), table.index, fontsize=8)
-    ax.set_xlabel("KMeans-Cluster")
-    ax.set_ylabel("NMF-Thema")
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
     ax.tick_params(length=0)
     for spine in ax.spines.values():
         spine.set_visible(False)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def load_overview(cfg: dict) -> pd.DataFrame:
+    """Read the topic tables of k = overview.k and add names and groups from the config."""
+    k = cfg["overview"]["k"]
+    tables_dir = project_path(cfg["results"]["tables_dir"])
+    tables = {
+        method: pd.read_csv(tables_dir / f"{method}_topics_k{k}.csv", encoding="utf-8") for method in METHODS
+    }
+    return build_overview(tables, cfg["overview"])
 
 
 def main() -> int:
@@ -211,11 +222,7 @@ def main() -> int:
     overview_cfg = cfg["overview"]
     k = overview_cfg["k"]
     tables_dir = project_path(cfg["results"]["tables_dir"])
-    tables = {
-        method: pd.read_csv(tables_dir / f"{method}_topics_k{k}.csv", encoding="utf-8") for method in METHODS
-    }
-
-    overview = build_overview(tables, overview_cfg)
+    overview = load_overview(cfg)
     overview.to_csv(tables_dir / f"topic_overview_k{k}.csv", index=False, encoding="utf-8")
     (tables_dir / f"topic_overview_k{k}.md").write_text(to_markdown(overview), encoding="utf-8")
 
