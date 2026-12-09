@@ -38,3 +38,29 @@ def topic_states(labels: np.ndarray, markers: pd.DataFrame) -> pd.DataFrame:
     a problem that has existed for some time.
     """
     return markers.groupby(np.asarray(labels)).mean().rename_axis("topic").reset_index()
+
+
+def marker_sample(reports: pd.DataFrame, patterns: dict[str, list[str]], n: int, seed: int) -> pd.DataFrame:
+    """Random sample of n reports per state among the reports that have the state.
+
+    Used to check by hand how often a match really describes the state
+    (precision). Columns: service_request_id, state, match (the matched part of
+    the strongly cleaned text), text (lightly cleaned text, for reading) and an
+    empty column "correct" to fill in. A report can appear once per state.
+    """
+    parts = []
+    for state, regex in compile_states(patterns).items():
+        hits = reports[reports["text_strong"].str.contains(regex, na=False)]
+        drawn = hits.sample(n=min(n, len(hits)), random_state=seed)
+        parts.append(
+            pd.DataFrame(
+                {
+                    "service_request_id": drawn["service_request_id"].to_numpy(),
+                    "state": state,
+                    "match": [regex.search(text).group(0) for text in drawn["text_strong"]],
+                    "text": drawn["text_light"].to_numpy(),
+                    "correct": "",
+                }
+            )
+        )
+    return pd.concat(parts, ignore_index=True)

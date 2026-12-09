@@ -302,6 +302,11 @@ states:
 
 evaluation:
   coherence: c_v
+  # Manual check of the state markers (notebook 04): reports per state drawn
+  # from the reports with that state. The file holds the manual labels and is
+  # never overwritten.
+  state_check_size: 50
+  state_check_file: data/sample/state_marker_sample.csv
 
 # Topic overview (python -m src.evaluation.overview): a name and a higher-level
 # group for every topic of the tables results/tables/*_topics_k<k>.csv.

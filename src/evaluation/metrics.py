@@ -76,3 +76,18 @@ def largest_share(labels: np.ndarray) -> float:
 def unassigned_share(labels: np.ndarray) -> float:
     """Share of reports without a clear topic (NO_TOPIC)."""
     return float(np.mean(labels == NO_TOPIC))
+
+
+def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Confidence interval for a share (default 95 %, z = 1.96), Wilson score method.
+
+    More reliable than p ± z·SE for small samples and shares close to 0 or 1
+    (Wilson 1927). The same formula is used for sample B1 in notebook 01.
+    """
+    if n == 0:
+        return 0.0, 1.0
+    p = successes / n
+    denom = 1 + z**2 / n
+    centre = (p + z**2 / (2 * n)) / denom
+    half_width = z * (p * (1 - p) / n + z**2 / (4 * n**2)) ** 0.5 / denom
+    return centre - half_width, centre + half_width

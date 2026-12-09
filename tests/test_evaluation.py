@@ -14,6 +14,7 @@ from src.evaluation.metrics import (
     topic_diversity,
     unassigned_share,
     unigrams,
+    wilson_interval,
 )
 from src.topics.nmf import NO_TOPIC, assign_topics, topic_contributions
 
@@ -82,3 +83,11 @@ def test_plot_scan_writes_file(tmp_path):
     path = tmp_path / "k_scan.png"
     plot_scan(table, path)
     assert path.stat().st_size > 0
+
+
+def test_wilson_interval_contains_share_and_stays_in_range():
+    low, high = wilson_interval(41, 50)
+    assert low < 0.82 < high
+    assert round(low, 2) == 0.69 and round(high, 2) == 0.90  # values of sample B1
+    low, high = wilson_interval(50, 50)
+    assert 0 <= low < 1 and high == pytest.approx(1.0)

@@ -1,10 +1,11 @@
 """Tests for src/topics/states.py and the state patterns in the config."""
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from src.config import load_config
-from src.topics.states import state_markers, topic_states
+from src.topics.states import marker_sample, state_markers, topic_states
 
 PATTERNS = load_config()["states"]
 
@@ -56,3 +57,19 @@ def test_topic_states_gives_share_per_topic():
     assert shares.loc[0, "duration"] == pytest.approx(0.5)
     assert shares.loc[1, "duration"] == 0
     assert shares.loc[-1, "danger"] == 1
+
+
+def test_marker_sample_draws_only_reports_with_the_state():
+    reports = pd.DataFrame(
+        {
+            "service_request_id": [1, 2, 3, 4],
+            "text_strong": ["lampe seit 3 woche", "abfall", "gefährlich loch", "immer wieder abfall"],
+            "text_light": ["Lampe seit 3 Wochen", "Abfall", "Gefährliches Loch", "Immer wieder Abfall"],
+        }
+    )
+    patterns = {"duration": [r"\bseit \d+ woche\b"], "danger": [r"\bgefährlich\w*"]}
+    sample = marker_sample(reports, patterns, n=5, seed=0)
+    assert list(sample["state"]) == ["duration", "danger"]
+    assert list(sample["service_request_id"]) == [1, 3]
+    assert list(sample["match"]) == ["seit 3 woche", "gefährlich"]
+    assert (sample["correct"] == "").all()
