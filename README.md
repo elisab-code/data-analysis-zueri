@@ -108,7 +108,8 @@ und matplotlib.
   mit c-TF-IDF aus seinen Texten bestimmt.
 - **Zustandsmerkmale** erfassen, *wie* ein Problem beschrieben wird, unabhängig vom Gegenstand:
   Dauer („seit 3 Wochen“, 9,5 % aller Meldungen), Wiederholung („immer wieder“, 3,9 %) und
-  Gefährdung („gefährlich“, 6,0 %). Sie beruhen auf Wortmustern (`states` in der Config).
+  Gefährdung („gefährlich“, 6,0 %). Sie beruhen auf Wortmustern (`states` in der Config), deren
+  Treffer an einer Stichprobe von Hand geprüft sind.
 
 ## Ergebnisse
 
@@ -222,8 +223,10 @@ Nachmeldungen“, insgesamt 9,5 %). Gefährdung kommt am häufigsten bei Verkehr
   („Tafel verklbt“) erkennt TF-IDF nicht als bekannten Begriff.
 - Die Kohärenz misst nur, ob Themenwörter gemeinsam vorkommen. Ob ein Thema verständlich ist,
   zeigen erst Beispieltexte ([Notebook 03](notebooks/03_topics.ipynb), Abschnitt E5).
-- Die Zustandsmerkmale beruhen auf Wortmustern, ihre Treffsicherheit ist noch nicht an einer
-  Stichprobe geprüft.
+- Die Zustandsmerkmale beruhen auf Wortmustern. In einer Stichprobe von je 50 Treffern
+  beschreiben 100 % (Dauer), 94 % (Wiederholung) und 96 % (Gefährdung) tatsächlich das Merkmal
+  ([Notebook 04](notebooks/04_state_markers.ipynb)). Wie viele Meldungen ein Merkmal beschreiben,
+  ohne dass ein Muster greift, ist nicht geprüft. Die Anteile sind daher eher Untergrenzen.
 
 ## Installation und Ausführung
 
@@ -272,7 +275,8 @@ python -m src.evaluation.k_scan           # Wahl der Themenzahl, optional (ca. 2
 - **Wahl der Themenzahl:** berechnet Kohärenz (c_v), Themenvielfalt, Stabilität (mittlerer ARI
   über Stichproben) und Abdeckung für k = 5, 10, …, 40 (`--k 10 20` für einzelne Werte).
 
-Die Notebooks in `notebooks/` zeigen Datensichtung, Vektorisierung und Themen im Detail.
+Die Notebooks in `notebooks/` zeigen Datensichtung, Vektorisierung, Themen und die Prüfung der
+Zustandsmerkmale im Detail.
 
 **Entwicklung und Tests:**
 
