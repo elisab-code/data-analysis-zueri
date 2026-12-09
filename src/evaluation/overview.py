@@ -179,7 +179,7 @@ def method_crosstab(assignments: pd.DataFrame, overview: pd.DataFrame) -> pd.Dat
 
 def plot_crosstab(table: pd.DataFrame, path, xlabel: str = "KMeans-Cluster", ylabel: str = "NMF-Thema") -> None:
     """Heatmap of a row-normalized table, darker = larger share, values as labels."""
-    fig, ax = plt.subplots(figsize=(12, 6))
+    fig, ax = plt.subplots(figsize=(13, 6.5))
     ax.imshow(table.to_numpy(), cmap="Blues", vmin=0, vmax=1, aspect="auto")
     for (row, column), value in pd.DataFrame(table.to_numpy()).stack().items():
         if value == 0:
@@ -189,17 +189,24 @@ def plot_crosstab(table: pd.DataFrame, path, xlabel: str = "KMeans-Cluster", yla
         color = "white" if value > 0.5 else "#333333"
         ax.text(column, row, label, ha="center", va="center", fontsize=8, color=color)
     # wrap long names without rotation, break category names like "Abfall/Sammelstelle" after the slash
-    columns = [textwrap.fill(str(name).replace("/", "/ "), 16).replace("/ ", "/") for name in table.columns]
-    ax.set_xticks(range(len(columns)), columns, fontsize=8)
+    columns = [
+        textwrap.fill(str(name).replace("/", "/ "), 13, break_long_words=False).replace("/ ", "/")
+        for name in table.columns
+    ]
+    ax.set_xticks(range(len(columns)), columns, fontsize=8.5, linespacing=1.1)
     ax.xaxis.tick_top()
     ax.xaxis.set_label_position("top")
-    ax.set_yticks(range(len(table.index)), table.index, fontsize=8)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel(ylabel)
-    ax.tick_params(length=0)
+    rows = [textwrap.fill(str(name), 32) for name in table.index]  # long row names in two lines
+    ax.set_yticks(range(len(rows)), rows, fontsize=9, linespacing=1.1)
+    ax.set_xlabel(xlabel, labelpad=10)
+    ax.set_ylabel(ylabel, labelpad=10)
+    ax.tick_params(length=0, pad=6)
     for spine in ax.spines.values():
         spine.set_visible(False)
-    fig.tight_layout()
+    # fixed margins instead of tight_layout, so that heatmaps of the same size look alike.
+    # The top margin grows with the number of lines in the column names.
+    lines = max(label.count("\n") + 1 for label in columns)
+    fig.subplots_adjust(left=0.2, right=0.99, top=0.93 - 0.03 * lines, bottom=0.02)
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
