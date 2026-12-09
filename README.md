@@ -15,13 +15,14 @@ Stand: Umsetzung abgeschlossen, Finalisierung folgt.
 
 ## Kernergebnisse
 
-- **Abfall** ist das häufigste Thema, das beide Verfahren finden (12,6 % bzw. 13,2 % aller
-  Meldungen). Dazu kommen **Möbel und Sperrgut** (1,0 % bzw. 3,8 %).
+- **Abfall** ist das häufigste Thema, das beide Verfahren finden (NMF 12,6 %, KMeans 13,2 % aller
+  Meldungen). Dazu kommen **Möbel und Sperrgut** (NMF 1,0 %, KMeans 3,8 %).
 - **Verkehr und Sicherheit** ist bei KMeans das größte Thema (17,7 %), mit dem höchsten Anteil
   an Gefährdungshinweisen (19 % seiner Meldungen).
-- **Schäden** (bis 12,7 %) und **Beleuchtung** (bis 8,2 %) folgen.
+- **Schäden** (NMF 3,4 %, KMeans 12,7 %) und **Beleuchtung** (NMF 2,7 %, KMeans 8,2 %) folgen.
 - **Velos** und **herumliegende Gegenstände** werden oft als lange bestehend gemeldet: Etwa jede
-  vierte bzw. fünfte dieser Meldungen nennt eine Dauer wie „seit Wochen“ (24 % bzw. 19 %).
+  vierte bis fünfte dieser Meldungen nennt eine Dauer wie „seit Wochen“ (NMF: Velos 24 %,
+  herumliegende Gegenstände 19 %).
 - **Grenze:** 58 % der Meldungen lassen sich keinem NMF-Thema eindeutig zuordnen, bei KMeans
   liegen 30 % in gemischten Clustern.
 
@@ -120,7 +121,7 @@ Sentence Embeddings beschreiben die Bedeutung des ganzen Textes mit 384 Werten
 | | TF-IDF | Sentence Embeddings |
 |---|---|---|
 | Themen lesbar? | ja, jeder Wert gehört zu einem Wort, NMF liefert direkt Wortlisten | nicht direkt, die Themenwörter werden nachträglich aus den Texten bestimmt |
-| Wörter mit gleicher Bedeutung erkannt? | nur über die Synonymliste: „Müll“/„Abfall“ Ähnlichkeit 1, „Beleuchtung“/„Lampe“ 0 | ohne Liste: Ähnlichkeit 0,85 bzw. 0,88 |
+| Wörter mit gleicher Bedeutung erkannt? | nur über die Synonymliste: „Müll“/„Abfall“ Ähnlichkeit 1, „Beleuchtung“/„Lampe“ 0 | ohne Liste: „Müll“/„Abfall“ Ähnlichkeit 0,85, „Beleuchtung“/„Lampe“ 0,88 |
 | sehr kurze Texte | 1,9 % der Meldungen ohne Vektor (kein Begriff aus dem Wortschatz) | jede Meldung hat einen Vektor, 3,1 % der Texte werden gekürzt |
 
 Die Ähnlichkeit reicht von 0 (nichts gemeinsam) bis 1 (gleicher Inhalt). Sucht man zu einer
@@ -130,7 +131,7 @@ Beide Verfahren finden deshalb teils verschiedene Themen.
 ### Themenzahl
 
 Bei k = 10 erreicht NMF die höchste Kohärenz, und beide Verfahren bilden auf verschiedenen
-Stichproben fast dieselben Gruppen (Stabilität 0,95 und 0,97). Ab k = 15 sinkt die Stabilität
+Stichproben fast dieselben Gruppen (Stabilität NMF 0,95, KMeans 0,97). Ab k = 15 sinkt die Stabilität
 von KMeans auf etwa 0,7. Die Kohärenz schwankt zwischen den k nur um etwa 0,05 und spricht
 deshalb allein für kein bestimmtes k.
 
