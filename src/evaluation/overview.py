@@ -121,25 +121,37 @@ def to_markdown(overview: pd.DataFrame) -> str:
 
 
 def plot_groups(shares: pd.DataFrame, path) -> None:
-    """Horizontal bars: share of reports per group, one bar per method."""
-    height = 0.38
-    positions = range(len(shares))
-    fig, ax = plt.subplots(figsize=(8, 0.5 * len(shares) + 1.2))
-    for i, method in enumerate(shares.columns):
-        offsets = [p + (i - 0.5) * height for p in positions]
-        values = shares[method]
-        bars = ax.barh(offsets, values, height=height * 0.9, color=COLORS[method], label=method)
-        labels = [percent(v) if v > 0 else "" for v in values]
+    """Share of reports per group: one panel per method, same group order and axis.
+
+    The reports without a clear topic are not drawn as a bar, their share is
+    given in the panel title instead. Otherwise this one bar (58 % for NMF)
+    sets the scale and all topics look small. A group that a method does not
+    find is marked with "–".
+    """
+    unassigned = shares.loc[NO_TOPIC_NAME] if NO_TOPIC_NAME in shares.index else None
+    shown = shares.drop(index=NO_TOPIC_NAME, errors="ignore")
+    positions = range(len(shown))
+    limit = shown.to_numpy().max() * 1.25  # room for the value labels
+
+    fig, axes = plt.subplots(1, len(shown.columns), figsize=(10, 0.42 * len(shown) + 1.4), sharey=True)
+    for ax, method in zip(axes, shown.columns):
+        values = shown[method]
+        bars = ax.barh(list(positions), values, height=0.6, color=COLORS[method])
+        labels = [percent(v) if v > 0 else "–" for v in values]
         ax.bar_label(bars, labels=labels, padding=3, fontsize=8, color="#444444")
-    ax.set_yticks(list(positions), shares.index)
-    ax.invert_yaxis()  # largest group on top
-    ax.set_xlabel("Anteil der Meldungen")
-    ax.xaxis.set_major_formatter(lambda x, _: percent(x, 0))
-    ax.set_xlim(0, shares.to_numpy().max() * 1.15)
-    ax.grid(axis="x", color="#e5e5e5", linewidth=0.8)
-    ax.set_axisbelow(True)
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, loc="upper right")
+        title = method
+        if unassigned is not None and unassigned[method] > 0:
+            title += f"\n({percent(unassigned[method], 0)} ohne eindeutiges Thema, nicht dargestellt)"
+        ax.set_title(title, fontsize=10, loc="left")
+        ax.set_xlim(0, limit)
+        ax.xaxis.set_major_formatter(lambda x, _: percent(x, 0))
+        ax.set_xlabel("Anteil der Meldungen")
+        ax.grid(axis="x", color="#e5e5e5", linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.tick_params(axis="y", length=0)
+    axes[0].set_yticks(list(positions), shown.index)
+    axes[0].invert_yaxis()  # largest group on top (shared by both panels)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
