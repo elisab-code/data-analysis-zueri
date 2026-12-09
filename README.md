@@ -23,6 +23,9 @@ Stand: Umsetzung abgeschlossen, Finalisierung folgt.
 - **Velos** und **herumliegende Gegenstände** werden oft als lange bestehend gemeldet: Etwa jede
   vierte bis fünfte dieser Meldungen nennt eine Dauer wie „seit Wochen“ (NMF: Velos 24 %,
   herumliegende Gegenstände 19 %).
+- **Themen quer zu den Kategorien:** Etwas ist defekt, Verkehr und Sicherheit sowie Wasser und
+  Abfluss verteilen sich auf mehrere Kategorien der Verwaltung
+  ([Themen und Kategorien](#themen-und-kategorien)).
 - **Grenze:** 58 % der Meldungen lassen sich keinem NMF-Thema eindeutig zuordnen, bei KMeans
   liegen 30 % in gemischten Clustern.
 
@@ -202,6 +205,29 @@ Die Unterschiede folgen aus der Arbeitsweise:
   verschiedenen Gegenständen (Median 2 Wörter), der andere (14,8 %) mischt zurückgelassene
   Gegenstände mit Nachmeldungen („immer noch nicht markiert“) und Anliegen ohne gemeinsamen
   Gegenstand.
+
+### Themen und Kategorien
+
+Die Themen hängen mit den Kategorien (`service_code`) zusammen, decken sich aber nicht (NMI: NMF
+0,36, KMeans 0,22, [Tabelle](results/tables/category_agreement_k10.csv)). NMF wird dabei nur mit
+den Meldungen mit eindeutigem Thema verglichen.
+
+- **Deckungsgleich:** Möbel und Sperrgut, Abfall und Lampe leuchtet nicht liegen zu über 90 % in
+  einer Kategorie (NMF).
+- **Quer zu den Kategorien:** **Etwas ist defekt** (NMF, höchstens 35 % in einer Kategorie) und
+  **Verkehr und Sicherheit** (KMeans, 33 % Signalisation, 24 % Strasse, 16 % Allgemein). Für
+  diese Anliegen sind mehrere Stellen zuständig.
+- **Graffiti:** Gut ein Drittel der Meldungen steht in anderen Kategorien, z. B. VBZ/ÖV.
+- **Wasser und Abfluss** (KMeans) richtet sich nach dem Ort, die Kategorie nach der Zuständigkeit:
+  Abfall im Fluss oder am Ufer steht unter Abfall (33 %), verstopfte Abflüsse unter Strasse (19 %),
+  nur 19 % unter Brunnen/Hydranten.
+
+Jede Zeile ergibt 100 % ([NMF](results/tables/topics_vs_categories_nmf_k10.csv),
+[KMeans](results/tables/topics_vs_categories_kmeans_k10.csv)).
+
+![Verteilung der Meldungen jedes NMF-Themas auf die Kategorien](results/figures/topics_vs_categories_nmf_k10.png)
+
+![Verteilung der Meldungen jedes KMeans-Clusters auf die Kategorien](results/figures/topics_vs_categories_kmeans_k10.png)
 
 ### Wie Probleme beschrieben werden
 
