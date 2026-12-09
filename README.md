@@ -85,8 +85,8 @@ matplotlib und seaborn.
 **Themenzahl k = 10:** Bei zehn Themen erreicht NMF die höchste Kohärenz, und beide Verfahren
 bilden auf verschiedenen Stichproben fast dieselben Gruppen (Stabilität 0,95 und 0,97). Ab
 k = 15 sinkt die Stabilität von KMeans auf etwa 0,7, feinere Cluster hängen also stark davon ab,
-welche Meldungen in der Stichprobe sind. Die Kohärenz unterscheidet sich zwischen den k kaum und
-entscheidet allein nichts.
+welche Meldungen in der Stichprobe sind. Die Kohärenz schwankt zwischen den k nur um etwa
+0,05 und spricht deshalb allein für kein bestimmtes k.
 
 ![k-Scan: Kohärenz, Themenvielfalt, Stabilität, größtes Thema und Anteil ohne eindeutiges Thema für k = 5 bis 40](results/figures/k_scan.png)
 
