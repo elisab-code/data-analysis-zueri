@@ -1,5 +1,7 @@
 # Themenextraktion aus Bürgermeldungen der Stadt Zürich
 
+[![Tests](https://github.com/elisab-code/data-analysis-zueri/actions/workflows/tests.yml/badge.svg)](https://github.com/elisab-code/data-analysis-zueri/actions/workflows/tests.yml)
+
 Über das Portal [Züri wie neu](https://www.zueriwieneu.ch) melden Bürgerinnen und Bürger der
 Stadt Zürich Schäden und Mängel, etwa an Straßen, Beleuchtung oder Abfallsammelstellen. Dieses
 Projekt untersucht rund 80.000 dieser Meldungen mit NLP-Methoden und ermittelt, welche Themen am
@@ -270,23 +272,37 @@ pip install -r requirements.txt
 Analyse, einschließlich aller indirekt installierten Pakete, ergibt
 `pip install -r requirements-lock.txt` (erstellt mit `pip freeze`).
 
-Die Schritte bauen aufeinander auf und werden aus dem Projektordner ausgeführt:
+Die ganze Pipeline läuft mit einem Befehl aus dem Projektordner:
 
 ```bash
-python -m src.data.download               # Daten laden und Prüfsumme prüfen
-python -m src.preprocessing.pipeline      # Vorverarbeitung (ca. 2 Minuten)
-python -m src.vectorization.pipeline      # Vektorisierung (beim ersten Lauf ca. 15 Minuten)
-python -m src.topics.pipeline             # Themenextraktion (ca. 1–2 Minuten)
-python -m src.evaluation.overview         # Themenübersicht und Abbildungen (wenige Sekunden)
-python -m src.evaluation.categories       # Abgleich der Themen mit den Kategorien (wenige Sekunden)
-python -m src.evaluation.k_scan           # Wahl der Themenzahl, optional (ca. 20 Minuten)
+python -m src.run                  # alle Schritte
+python -m src.run --from topics    # ab einem späteren Schritt, z. B. nach Änderungen an k
+python -m src.run --k-scan         # zusätzlich die Wahl der Themenzahl (ca. 20 Minuten)
 ```
+
+Die Schritte laufen in fester Reihenfolge. Schlägt einer fehl, bricht die Pipeline ab, damit
+spätere Schritte nicht mit veralteten Ergebnissen weiterarbeiten. Jeder Schritt lässt sich auch
+einzeln ausführen. Gemessene Laufzeiten (Windows-Laptop, nur CPU):
+
+| Schritt | Einzelbefehl | Dauer |
+|---|---|---|
+| Daten laden, Prüfsumme prüfen | `python -m src.data.download` | unter 1 Minute |
+| Vorverarbeitung | `python -m src.preprocessing.pipeline` | ca. 3,5 Minuten |
+| Vektorisierung | `python -m src.vectorization.pipeline` | erster Lauf ca. 15 Minuten, danach Sekunden (Cache) |
+| Themenextraktion | `python -m src.topics.pipeline` | ca. 1 Minute |
+| Themenübersicht | `python -m src.evaluation.overview` | Sekunden |
+| Abgleich mit den Kategorien | `python -m src.evaluation.categories` | Sekunden |
+| Wahl der Themenzahl (optional) | `python -m src.evaluation.k_scan` | ca. 20 Minuten |
+
+Ein vollständiger Lauf mit vorhandenem Embedding-Cache dauert damit rund 4,5 Minuten. Zwei Läufe
+mit derselben Config liefern dieselben Tabellen und Abbildungen.
 
 - **Daten:** Der analysierte Datenstand vom 29.10.2026 liegt als
   [Release](https://github.com/elisab-code/data-analysis-zueri/releases/tag/data-2026-10-29)
   vor und wird nach `data/raw/` geladen. Neuere Daten gibt es auf der
   [Datenseite der Stadt Zürich](https://www.stadt-zuerich.ch/geodaten/download/Zueri_wie_neu).
-  Ihre Prüfsumme weicht ab, mit `--allow-mismatch` lassen sie sich trotzdem verwenden.
+  Ihre Prüfsumme weicht ab, mit `--allow-mismatch` lassen sie sich trotzdem verwenden (auch bei
+  `src.run`).
 - **Vorverarbeitung:** schreibt `data/processed/reports.parquet` und eine Stichprobe von 200
   Meldungen zum Ansehen (`preview.csv`).
 - **Vektorisierung:** speichert die Embeddings in `results/cache/`, spätere Schritte laden sie von
@@ -315,14 +331,19 @@ nbstripout --install              # entfernt Notebook-Ausgaben beim Commit
 pytest
 ```
 
+Die Tests laufen zusätzlich nach jedem Push auf GitHub (GitHub Actions, Linux, Python 3.12) in
+einer frischen Umgebung aus `requirements-dev.txt` ([Workflow](.github/workflows/tests.yml)).
+
 ## Projektstruktur
 
 ```
+.github/      Automatische Tests (GitHub Actions)
 configs/      Konfiguration (Pfade, Parameter, Seed, Themennamen)
 data/         Datendokumentation
 notebooks/    Datensichtung und Ergebnisdarstellung
 results/      Abbildungen und Tabellen
 src/          Code für Daten, Vorverarbeitung, Vektorisierung, Themen, Evaluation
+              (run.py führt alle Schritte nacheinander aus)
 tests/        Tests
 ```
 
@@ -336,4 +357,6 @@ tests/        Tests
 - [x] Themenextraktion und Evaluation (k = 10)
 - [x] Ergebnisse und Diskussion (erste Fassung)
 - [x] Themenübersicht mit Top-Keywords
+- [x] Abgleich mit den Kategorien
+- [x] Workflow: ein Befehl für die Pipeline, automatische Tests
 - [ ] Finalisierung
