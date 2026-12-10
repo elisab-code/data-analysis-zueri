@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
 
         table = topic_category_table(topics.map(names), data["service_code"], list(part["name"]), category_order)
         table.join(main_category(table)).to_csv(
-            tables_dir / f"topics_vs_categories_{method}_k{k}.csv", encoding="utf-8"
+            tables_dir / f"topics_vs_categories_{method}_k{k}.csv", encoding="utf-8", lineterminator="\n"
         )
         ylabel = "NMF-Thema" if method == "nmf" else "KMeans-Cluster"
         plot_crosstab(table, figures_dir / f"topics_vs_categories_{method}_k{k}.png", "Kategorie (service_code)", ylabel)
@@ -101,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         rows.append({"method": label, **agreement(topics[clear], data.loc[clear, "service_code"])})
 
     result = pd.DataFrame(rows)
-    result.to_csv(tables_dir / f"category_agreement_k{k}.csv", index=False, encoding="utf-8")
+    result.to_csv(tables_dir / f"category_agreement_k{k}.csv", index=False, encoding="utf-8", lineterminator="\n")
     logger.info("Agreement with the categories:\n%s", result.round(3).to_string(index=False))
     return 0
 

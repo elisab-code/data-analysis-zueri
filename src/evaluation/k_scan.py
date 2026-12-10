@@ -178,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
 
     tables_dir = project_path(cfg["results"]["tables_dir"])
     tables_dir.mkdir(parents=True, exist_ok=True)
-    table.to_csv(tables_dir / "k_scan.csv", index=False, encoding="utf-8")
+    table.to_csv(tables_dir / "k_scan.csv", index=False, encoding="utf-8", lineterminator="\n")
 
     figures_dir = project_path(cfg["results"]["figures_dir"])
     figures_dir.mkdir(parents=True, exist_ok=True)

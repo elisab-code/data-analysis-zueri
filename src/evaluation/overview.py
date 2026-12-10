@@ -230,8 +230,8 @@ def main(argv: list[str] | None = None) -> int:
     k = overview_cfg["k"]
     tables_dir = project_path(cfg["results"]["tables_dir"])
     overview = load_overview(cfg)
-    overview.to_csv(tables_dir / f"topic_overview_k{k}.csv", index=False, encoding="utf-8")
-    (tables_dir / f"topic_overview_k{k}.md").write_text(to_markdown(overview), encoding="utf-8")
+    overview.to_csv(tables_dir / f"topic_overview_k{k}.csv", index=False, encoding="utf-8", lineterminator="\n")
+    (tables_dir / f"topic_overview_k{k}.md").write_text(to_markdown(overview), encoding="utf-8", newline="\n")
 
     figures_dir = project_path(cfg["results"]["figures_dir"])
     figures_dir.mkdir(parents=True, exist_ok=True)
@@ -239,7 +239,7 @@ def main(argv: list[str] | None = None) -> int:
 
     assignments = pd.read_parquet(project_path(cfg["results"]["assignments_file"]))
     comparison = method_crosstab(assignments, overview)
-    comparison.to_csv(tables_dir / f"nmf_vs_kmeans_k{k}.csv", encoding="utf-8")
+    comparison.to_csv(tables_dir / f"nmf_vs_kmeans_k{k}.csv", encoding="utf-8", lineterminator="\n")
     plot_crosstab(comparison, figures_dir / f"nmf_vs_kmeans_k{k}.png")
     logger.info("Saved topic overview (k=%d) to %s and %s", k, tables_dir, figures_dir)
     return 0

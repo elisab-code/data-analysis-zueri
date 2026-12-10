@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     tables_dir.mkdir(parents=True, exist_ok=True)
     for method in ("nmf", "kmeans"):
         path = tables_dir / f"{method}_topics_k{k}.csv"
-        result[f"{method}_table"].to_csv(path, index=False, encoding="utf-8")
+        result[f"{method}_table"].to_csv(path, index=False, encoding="utf-8", lineterminator="\n")
         logger.info("Saved %s", path)
 
     assignments = pd.DataFrame(
