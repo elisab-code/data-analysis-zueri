@@ -13,7 +13,7 @@ der Verwaltung. Ein nicht durchgesetztes Halteverbot steht zum Beispiel unter
 tatsächlich beschäftigt.
 
 Hochschulprojekt im Kurs *Projekt: Data Analysis* (IU Internationale Hochschule).
-Stand: Umsetzung abgeschlossen, Finalisierung folgt.
+Stand: abgeschlossen (Version 1.0).
 
 ## Kernergebnisse
 
@@ -362,4 +362,4 @@ tests/        Tests
 - [x] Themenübersicht mit Top-Keywords
 - [x] Abgleich mit den Kategorien
 - [x] Workflow: ein Befehl für die Pipeline, automatische Tests
-- [ ] Finalisierung
+- [x] Finalisierung
