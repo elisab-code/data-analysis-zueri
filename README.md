@@ -334,7 +334,9 @@ oder Symlinks beim Modell-Download sind harmlos und lassen sich ignorieren.
   über Stichproben) und Abdeckung für k = 5, 10, …, 40 (`--k 10 20` für einzelne Werte).
 
 Die Notebooks in `notebooks/` zeigen Datensichtung, Vektorisierung, Themen und die Prüfung der
-Zustandsmerkmale im Detail.
+Zustandsmerkmale im Detail. Sie sind ohne Ausgaben gespeichert. Die Ergebnisse entstehen beim
+Ausführen nach der Pipeline, die wichtigsten Tabellen und Abbildungen stehen in `results/` und in
+diesem README.
 
 **Entwicklung und Tests:**
 
