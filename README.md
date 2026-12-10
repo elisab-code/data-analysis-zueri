@@ -55,6 +55,9 @@ Die Rohdaten liegen nicht im Repository. Datenstand und Prüfsumme sind in
   „Abfall“. Sie werden daher nicht entfernt.
 - Die Kategorie `service_code` hat nach der Kodierungsreparatur 11 Werte. Das Kategoriensystem
   hat sich über die Jahre verändert.
+- Eine einzige `userid` steht für 71 % aller Meldungen, vermutlich eine Sammel-ID. Wie viele
+  Personen melden und ob wenige Personen viele Meldungen beitragen, lässt sich daher nicht
+  feststellen. `userid` wird nicht verwendet.
 
 ## Vorgehen
 
@@ -242,6 +245,11 @@ Nachmeldungen“, insgesamt 9,5 %). Gefährdung kommt am häufigsten bei Verkehr
 
 ### Grenzen
 
+- Die Anteile zeigen, worüber gemeldet wird, nicht wie oft ein Problem tatsächlich auftritt.
+  Probleme, die vielen Menschen auffallen, werden vermutlich häufiger gemeldet als solche, die nur
+  wenige bemerken, etwa an wenig begangenen Orten.
+- Die Anteile umfassen Meldungen aus den Jahren 2013 bis 2026. Ob einzelne Themen zu- oder
+  abnehmen, wurde nicht untersucht.
 - Für 58 % der Meldungen gibt es kein NMF-Thema, das sie eindeutig beschreibt. Sie sind nicht
   kürzer als die übrigen, verwenden aber vermutlich einen vielfältigeren Wortschatz: KMeans ordnet
   sie vor allem Verkehr und Sicherheit, Schäden und den gemischten Clustern zu. Auch mit 40
@@ -256,6 +264,8 @@ Nachmeldungen“, insgesamt 9,5 %). Gefährdung kommt am häufigsten bei Verkehr
   beschreiben 100 % (Dauer), 94 % (Wiederholung) und 96 % (Gefährdung) tatsächlich das Merkmal
   ([Notebook 04](notebooks/04_state_markers.ipynb)). Wie viele Meldungen ein Merkmal beschreiben,
   ohne dass ein Muster greift, ist nicht geprüft. Die Anteile sind daher eher Untergrenzen.
+- Themennamen, Oberthemen und die beiden Stichproben wurden durch eine Person bewertet. Eine
+  zweite Bewertung und ein Maß für die Übereinstimmung fehlen.
 
 ## Installation und Ausführung
 
