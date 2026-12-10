@@ -1,4 +1,10 @@
 # Central configuration. All paths are relative to the project root.
+#
+# Numbers in comments document why an entry was chosen, the code does not read them.
+# They refer to the analysed snapshot (2026-10-29):
+#   "# 2229"          number of reports containing the word or phrase
+#   "# 9.6 %"         share of reports containing the word
+#   "# 1633 vs. 6041" reports with the listed word vs. reports with the word it is mapped to
 
 seed: 42
 
@@ -109,6 +115,7 @@ preprocessing:
   # ("müllsack" -> "abfallsack", not "abfall"), because waste bins, bags and
   # piles are different concerns. Words that only contain a listed word stay
   # unchanged (e.g. the street name "müllerstrasse").
+  # Counts: reports containing the word (data review).
   synonyms:
     # waste (Swiss: "Kehricht", "Littering" = waste left in public space)
     müll: abfall               # 1633 vs. 6041 "abfall"
