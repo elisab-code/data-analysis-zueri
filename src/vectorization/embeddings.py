@@ -3,6 +3,10 @@
 Encoding about 80,000 texts takes several minutes on a CPU. The result is saved
 as .npy file together with a small JSON file. The JSON file holds a fingerprint
 of the model and the texts: if either changes, the cache is not used.
+
+The model is a Sentence-BERT model (Reimers and Gurevych 2019). Its
+multilingual version was trained by knowledge distillation from an English
+model (Reimers and Gurevych 2020), so it also covers German texts.
 """
 
 import hashlib

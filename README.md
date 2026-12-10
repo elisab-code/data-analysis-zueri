@@ -71,7 +71,8 @@ Nach der Bereinigung entstehen zwei Textfassungen. Die stark bereinigte wird mit
 vektorisiert und mit NMF in Themen zerlegt. Die leicht bereinigte wird mit einem mehrsprachigen
 Sentence-Transformer eingebettet und mit KMeans geclustert. Die Themenzahl wird über Kohärenz,
 Stabilität und Abdeckung gewählt, die Häufigkeit eines Themas ergibt sich aus dem Anteil der
-zugeordneten Meldungen.
+zugeordneten Meldungen. Die Quellen der verwendeten Verfahren stehen in den Docstrings der
+jeweiligen Funktionen in `src/`.
 
 Verwendet werden Python 3.12, pandas, ftfy, spaCy, scikit-learn, sentence-transformers, gensim
 und matplotlib.

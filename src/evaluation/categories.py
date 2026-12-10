@@ -48,6 +48,11 @@ def agreement(topics: pd.Series, categories: pd.Series) -> dict:
     0 = no relation. ARI: 1 = same grouping, 0 = agreement by chance. Both ignore
     the names and numbers of the topics. For NMF only reports with a clear topic
     are compared, because "no clear topic" is not a topic.
+
+    NMI as in Strehl and Ghosh (2002), who prefer normalizing the mutual
+    information by the geometric mean of the two entropies. scikit-learn uses
+    the arithmetic mean by default, a variant also named in the paper. ARI as
+    in Hubert and Arabie (1985).
     """
     return {
         "reports": len(topics),

@@ -21,6 +21,11 @@ def build_tfidf(
 ) -> tuple[TfidfVectorizer, csr_matrix]:
     """Fit a TF-IDF vectorizer and return it with the document-term matrix.
 
+    Term weighting by term frequency times inverse document frequency, with
+    normalized document vectors (Salton and Buckley 1988). scikit-learn uses a
+    variant of the idf: ln((1 + n) / (1 + df)) + 1, so that terms occurring in
+    every document still get a weight above 0.
+
     - ngram_range (1, 2): single words and word pairs ("lampe defekt", "tempo 30")
     - min_df: ignore terms that occur in fewer documents (typos, house numbers)
     - max_df: ignore terms that occur in a larger share of documents
