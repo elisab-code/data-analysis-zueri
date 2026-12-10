@@ -1,5 +1,4 @@
 # Central configuration. All paths are relative to the project root.
-# Values marked "TODO" are decided during the corresponding analysis step.
 
 seed: 42
 
@@ -22,8 +21,8 @@ preprocessing:
   # Placeholder for e-mail addresses in report texts (personal data)
   email_placeholder: ""     # e-mail addresses are removed
   # Greeting and closing phrases removed in the light cleaning, matched
-  # case-insensitively as whole words. Candidates from the data review
-  # (number of reports containing the phrase). TODO: review the list.
+  # case-insensitively as whole words. Selected in the data review
+  # (number of reports containing the phrase).
   phrases:
     - guten tag              # 2229
     - grüezi                 # 413

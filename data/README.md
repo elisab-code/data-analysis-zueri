@@ -1,3 +1,8 @@
+# Daten
+
+Die Rohdaten liegen nicht im Repository, sie werden mit `python -m src.data.download` geladen.
+Im Repository liegen nur zwei kleine, von Hand bewertete Stichproben (`sample/`).
+
 ## Datenquelle
 - Datensatz: Züri wie neu 
 - Quelle: Stadt Zürich
@@ -21,3 +26,16 @@ Prüfen: `sha256sum data/raw/data-zuerich_2026-10-29.csv`
 - CSV, Trennzeichen Komma, UTF-8 mit BOM (einlesen mit `encoding="utf-8-sig"`)
 - Die Datei nicht in Excel öffnen und speichern: Das verändert Trennzeichen, Kodierung und Prüfsumme.
 - Bekannter Mangel der Quelle: Textfelder enthalten Mojibake (z. B. `Ã¼` statt `ü`), siehe `notebooks/01_data-review.ipynb`.
+
+## Stichproben (`sample/`)
+
+Beide Stichproben sind reproduzierbar gezogen (Seed aus der Config) und von Hand bewertet.
+
+- `report_type_sample.csv`: 50 zufällige Meldungen mit der Art des Anliegens in der Spalte `label`
+  (`defect` = Schaden oder Mangel, `complaint` = Kritik an Verwaltung oder Untätigkeit, `other` =
+  sonstiges). Auswertung in `notebooks/01_data-review.ipynb` (Abschnitt B1).
+- `state_marker_sample.csv`: je 50 Treffer der Zustandsmerkmale Dauer, Wiederholung und Gefährdung
+  (Spalte `state`) mit dem gefundenen Ausdruck (`match`), dem Text, der Bewertung, ob der Treffer den
+  Zustand tatsächlich beschreibt (`correct`: `yes`/`no`), und einer Begründung bei Grenzfällen
+  (`note`). Namen von Personen und private Hausnummern sind durch [Name] und [Nr.] ersetzt.
+  Auswertung in `notebooks/04_state_markers.ipynb`.
