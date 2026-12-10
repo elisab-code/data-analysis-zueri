@@ -288,15 +288,17 @@ einzeln ausführen. Gemessene Laufzeiten (Windows-Laptop, nur CPU):
 | Schritt | Einzelbefehl | Dauer |
 |---|---|---|
 | Daten laden, Prüfsumme prüfen | `python -m src.data.download` | unter 1 Minute |
-| Vorverarbeitung | `python -m src.preprocessing.pipeline` | ca. 3,5 Minuten |
-| Vektorisierung | `python -m src.vectorization.pipeline` | erster Lauf ca. 15 Minuten, danach Sekunden (Cache) |
+| Vorverarbeitung | `python -m src.preprocessing.pipeline` | 1–3,5 Minuten |
+| Vektorisierung | `python -m src.vectorization.pipeline` | erster Lauf ca. 7 Minuten mit Modell-Download, danach Sekunden (Cache) |
 | Themenextraktion | `python -m src.topics.pipeline` | ca. 1 Minute |
 | Themenübersicht | `python -m src.evaluation.overview` | Sekunden |
 | Abgleich mit den Kategorien | `python -m src.evaluation.categories` | Sekunden |
 | Wahl der Themenzahl (optional) | `python -m src.evaluation.k_scan` | ca. 20 Minuten |
 
-Ein vollständiger Lauf mit vorhandenem Embedding-Cache dauert damit rund 4,5 Minuten. Zwei Läufe
-mit derselben Config liefern dieselben Tabellen und Abbildungen.
+In einem frischen Klon dauerten die Installation rund 7 und der erste vollständige Lauf rund
+9 Minuten, jeder weitere Lauf mit Embedding-Cache 2 bis 5 Minuten. Der Lauf im Klon lieferte
+dieselben Tabellen und Abbildungen wie im Repository. Hinweise von Hugging Face zu `HF_TOKEN`
+oder Symlinks beim Modell-Download sind harmlos und lassen sich ignorieren.
 
 - **Daten:** Der analysierte Datenstand vom 29.10.2026 liegt als
   [Release](https://github.com/elisab-code/data-analysis-zueri/releases/tag/data-2026-10-29)
